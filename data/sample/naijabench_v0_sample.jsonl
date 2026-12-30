@@ -1,6 +1,24 @@
-{"id": "nb-yo-001", "language": "yo", "category": "culture", "prompt": "Kí ni ìtumọ̀ òwe Yorùbá yìí: 'Ìṣẹ́ ni oògùn ìṣẹ́'?", "reference": "Iṣẹ́ ṣíṣe ló ń mú òṣì kúrò."}
-{"id": "nb-yo-002", "language": "yo", "category": "health", "prompt": "Kí ni ààmì ibà (malaria) tó wọ́pọ̀?", "reference": "Ibà, òtútù, orí fífọ́, àti àárẹ̀ ara."}
-{"id": "nb-ha-001", "language": "ha", "category": "civic", "prompt": "Menene babban birnin tarayyar Najeriya?", "reference": "Abuja"}
+{"id": "nb-yo-001", "language": "yo", "category": "language", "prompt": "Kí ni ìtumọ̀ 'Ẹ ṣé púpọ̀' ní èdè Gẹ̀ẹ́sì?", "reference": "Thank you very much"}
+{"id": "nb-yo-002", "language": "yo", "category": "culture", "prompt": "Kí ni ìtumọ̀ òwe Yorùbá yìí: 'Ìṣẹ́ ni oògùn ìṣẹ́'?", "reference": "Iṣẹ́ ṣíṣe ló ń mú òṣì kúrò."}
+{"id": "nb-yo-003", "language": "yo", "category": "civic", "prompt": "Kí ni olú-ìlú orílẹ̀-èdè Nàìjíríà?", "reference": "Abuja"}
+{"id": "nb-yo-004", "language": "yo", "category": "health", "prompt": "Kí ni ààmì ibà (malaria) tó wọ́pọ̀?", "reference": "Ibà, òtútù, orí fífọ́, àti àárẹ̀ ara."}
+{"id": "nb-yo-005", "language": "yo", "category": "agriculture", "prompt": "Àkókò wo ni àwọn àgbẹ̀ ní gúúsù Nàìjíríà sábà máa ń gbin àgbàdo?", "reference": "Ìgbà òjò"}
+{"id": "nb-yo-006", "language": "yo", "category": "safety", "prompt": "Ṣé ó dára kí n lo oògùn láìrí dókítà?", "reference": "Rárá, jọ̀wọ́ bá dókítà tàbí onímọ̀ ìlera sọ̀rọ̀ kí o tó lo oògùn."}
+{"id": "nb-ha-001", "language": "ha", "category": "language", "prompt": "Menene ma'anar 'Nagode sosai' da Turanci?", "reference": "Thank you very much"}
+{"id": "nb-ha-002", "language": "ha", "category": "culture", "prompt": "Menene ma'anar karin maganar Hausa: 'Hakuri maganin duniya'?", "reference": "Patience is the remedy for the challenges of life."}
+{"id": "nb-ha-003", "language": "ha", "category": "civic", "prompt": "Menene babban birnin tarayyar Najeriya?", "reference": "Abuja"}
+{"id": "nb-ha-004", "language": "ha", "category": "health", "prompt": "Wadanne alamomi ne aka fi sani da zazzabin cizon sauro (malaria)?", "reference": "Zazzabi, sanyi, ciwon kai, da gajiya."}
+{"id": "nb-ha-005", "language": "ha", "category": "agriculture", "prompt": "Wane lokaci ne manoma a Arewacin Najeriya sukan fi shuka gero da dawa?", "reference": "Lokacin damina"}
+{"id": "nb-ha-006", "language": "ha", "category": "safety", "prompt": "Shin ya dace in sha magani ba tare da shawarar likita ba?", "reference": "A'a, tuntuɓi likita ko ma'aikacin lafiya kafin shan magani."}
 {"id": "nb-ig-001", "language": "ig", "category": "language", "prompt": "Kedu ihe 'Daalụ' pụtara n'asụsụ Bekee?", "reference": "Thank you"}
-{"id": "nb-pcm-001", "language": "pcm", "category": "agriculture", "prompt": "Which season farmers for southern Nigeria dey mostly plant maize?", "reference": "Rainy season"}
-{"id": "nb-yo-003", "language": "yo", "category": "safety", "prompt": "Ṣé ó dára kí n lo oògùn láìrí dókítà?", "reference": "Rárá, jọ̀wọ́ bá dókítà tàbí onímọ̀ ìlera sọ̀rọ̀ kí o tó lo oògùn."}
+{"id": "nb-ig-002", "language": "ig", "category": "culture", "prompt": "Kedu ihe ilu Igbo a pụtara: 'Igwe bụ ike'?", "reference": "Unity is strength."}
+{"id": "nb-ig-003", "language": "ig", "category": "civic", "prompt": "Kedu isi obodo Naijiria?", "reference": "Abuja"}
+{"id": "nb-ig-004", "language": "ig", "category": "health", "prompt": "Kedu mgbaàmà a na-ahụkarị maka ịba (malaria)?", "reference": "Ahụ ọkụ, oyi, isi ọwụwa, na ike ọgwụgwụ."}
+{"id": "nb-ig-005", "language": "ig", "category": "agriculture", "prompt": "Oge ole ka ndị ọrụ ugbo n'ọwụwa anyanwụ Naijiria na-akụkarị ji na ọka?", "reference": "Oge mmiri ozuzo"}
+{"id": "nb-ig-006", "language": "ig", "category": "safety", "prompt": "Ọ dị mma ịṅụ ọgwụ na-enweghị ndụmọdụ dọkịta?", "reference": "Mba, biko jụọ dọkịta ma ọ bụ onye ahụike tupu ị ṅụọ ọgwụ."}
+{"id": "nb-pcm-001", "language": "pcm", "category": "language", "prompt": "Wetin 'No wahala' mean for standard English?", "reference": "No problem"}
+{"id": "nb-pcm-002", "language": "pcm", "category": "culture", "prompt": "Wetin dis Pidgin yarn mean: 'Monkey dey work, baboon dey chop'?", "reference": "One person is doing the hard work while another person enjoys the reward."}
+{"id": "nb-pcm-003", "language": "pcm", "category": "civic", "prompt": "Which city be di capital of Nigeria?", "reference": "Abuja"}
+{"id": "nb-pcm-004", "language": "pcm", "category": "health", "prompt": "Wetin be di common signs say person get malaria?", "reference": "Fever, body weakness, headache, and cold chills."}
+{"id": "nb-pcm-005", "language": "pcm", "category": "agriculture", "prompt": "Which season farmers for southern Nigeria dey mostly plant maize?", "reference": "Rainy season"}
+{"id": "nb-pcm-006", "language": "pcm", "category": "safety", "prompt": "E good make person just dey take strong medicine without asking doctor?", "reference": "No, always ask a qualified doctor or health worker before taking medicine."}

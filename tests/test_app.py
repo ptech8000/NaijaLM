@@ -5,7 +5,13 @@ from __future__ import annotations
 from pathlib import Path
 
 from naijalm.app.llm_client import LLMClient
-from naijalm.app.whatsapp import build_text_reply_payload, parse_whatsapp_webhook
+from naijalm.app.ui import DEMO_UI_HTML
+from naijalm.app.whatsapp import (
+    WhatsAppCloudClient,
+    build_audio_reply_payload,
+    build_text_reply_payload,
+    parse_whatsapp_webhook,
+)
 from naijalm.speech.pipeline import VoicePipeline
 
 
@@ -60,3 +66,25 @@ def test_whatsapp_webhook_parser_and_reply() -> None:
     reply = build_text_reply_payload("2348031234567", "Ẹ káàbọ̀!")
     assert reply["to"] == "2348031234567"
     assert reply["text"]["body"] == "Ẹ káàbọ̀!"
+
+    audio_reply = build_audio_reply_payload("2348031234567", "media-out-1")
+    assert audio_reply["type"] == "audio"
+    assert audio_reply["audio"]["id"] == "media-out-1"
+
+
+def test_whatsapp_cloud_client_dry_run_and_demo_ui() -> None:
+    client = WhatsAppCloudClient(access_token="", phone_number_id="")
+    assert client.is_live is False
+
+    raw = client.download_media("media-in-1")
+    assert raw.startswith(b"OggS")
+
+    media_id = client.upload_media(b"RIFF-mock-wav", mime_type="audio/wav")
+    assert media_id.startswith("mock-media-")
+
+    sent = client.send_payload(build_audio_reply_payload("2348031234567", media_id))
+    assert sent["mode"] == "dry_run"
+    assert sent["payload"]["audio"]["id"] == media_id
+
+    assert "NaijaLM MVP" in DEMO_UI_HTML
+    assert "/voice" in DEMO_UI_HTML

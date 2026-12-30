@@ -27,8 +27,16 @@ def test_naijabench_runner_perfect_oracle() -> None:
         Path(__file__).resolve().parents[1] / "data" / "sample" / "naijabench_v0_sample.jsonl"
     )
     report = evaluate_jsonl(sample_bench, predict_fn=lambda item: item.reference)
-    assert report.total == 6
+    assert report.total == 24
     assert report.exact_match == 1.0
     assert report.token_f1 == 1.0
     assert set(report.by_language.keys()) == {"ha", "ig", "pcm", "yo"}
-    assert "health" in report.by_category and "safety" in report.by_category
+    assert all(stats["count"] == 6 for stats in report.by_language.values())
+    assert set(report.by_category.keys()) == {
+        "agriculture",
+        "civic",
+        "culture",
+        "health",
+        "language",
+        "safety",
+    }

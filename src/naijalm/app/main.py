@@ -1,4 +1,4 @@
-"""FastAPI serving layer for NaijaLM MVP (Chat, Voice, and WhatsApp webhook).
+"""FastAPI serving layer for NaijaLM MVP (Web Demo UI, Chat, Voice, and WhatsApp webhook).
 
 Run locally:
     uvicorn naijalm.app.main:app --reload --port 8080
@@ -12,10 +12,17 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query, UploadFile
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 from naijalm.app.llm_client import LLMClient
-from naijalm.app.whatsapp import build_text_reply_payload, parse_whatsapp_webhook
+from naijalm.app.ui import DEMO_UI_HTML
+from naijalm.app.whatsapp import (
+    WhatsAppCloudClient,
+    build_audio_reply_payload,
+    build_text_reply_payload,
+    parse_whatsapp_webhook,
+)
 from naijalm.config import env_or_default
 from naijalm.data.language_id import detect_language
 from naijalm.speech.pipeline import VoicePipeline
@@ -24,6 +31,7 @@ app = FastAPI(title="NaijaLM MVP API", version="0.1.0")
 
 _llm_client = LLMClient()
 _voice_pipeline = VoicePipeline(llm=_llm_client)
+_whatsapp_client = WhatsAppCloudClient()
 
 
 class ChatRequest(BaseModel):
@@ -37,9 +45,19 @@ class ChatResponse(BaseModel):
     is_code_switched: bool
 
 
+@app.get("/", response_class=HTMLResponse)
+def demo_ui() -> HTMLResponse:
+    """Serve the interactive NaijaLM multilingual text & voice web demo."""
+    return HTMLResponse(content=DEMO_UI_HTML)
+
+
 @app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok", "llm_backend": _llm_client.backend}
+def health() -> dict[str, Any]:
+    return {
+        "status": "ok",
+        "llm_backend": _llm_client.backend,
+        "whatsapp_live": _whatsapp_client.is_live,
+    }
 
 
 @app.post("/chat", response_model=ChatResponse)
@@ -91,7 +109,7 @@ def verify_whatsapp_webhook(
 
 @app.post("/webhook/whatsapp")
 def receive_whatsapp_webhook(payload: dict[str, Any]) -> dict[str, Any]:
-    """Handle incoming WhatsApp text and voice-note webhook events."""
+    """Handle incoming WhatsApp text and voice-note webhook events end-to-end."""
     incoming = parse_whatsapp_webhook(payload)
     outbound: list[dict[str, Any]] = []
 
@@ -100,14 +118,29 @@ def receive_whatsapp_webhook(payload: dict[str, Any]) -> dict[str, Any]:
             lang_info = detect_language(msg.text_body)
             lang = lang_info.language if lang_info.language != "unknown" else "en"
             reply = _llm_client.generate(msg.text_body, language=lang)
-            outbound.append(build_text_reply_payload(msg.sender_phone, reply))
+            wa_payload = build_text_reply_payload(msg.sender_phone, reply)
+            outbound.append(_whatsapp_client.send_payload(wa_payload))
         elif msg.message_type == "audio" and msg.audio_media_id:
-            # In production, download the media_id via Graph API and run _voice_pipeline.
+            audio_bytes = _whatsapp_client.download_media(msg.audio_media_id)
+            with tempfile.NamedTemporaryFile(delete=False, suffix=".ogg") as tmp:
+                tmp.write(audio_bytes)
+                tmp_path = Path(tmp.name)
+            try:
+                voice_reply = _voice_pipeline.handle_voice_file(tmp_path, language_hint="yo")
+            finally:
+                tmp_path.unlink(missing_ok=True)
+
+            reply_media_id = _whatsapp_client.upload_media(
+                voice_reply.audio_bytes,
+                mime_type=voice_reply.audio_mime_type,
+            )
+            wa_payload = build_audio_reply_payload(msg.sender_phone, reply_media_id)
             outbound.append(
                 {
-                    "status": "queued_voice_note",
-                    "to": msg.sender_phone,
-                    "audio_media_id": msg.audio_media_id,
+                    "transcript": voice_reply.transcript,
+                    "response_text": voice_reply.response_text,
+                    "language": voice_reply.language,
+                    "delivery": _whatsapp_client.send_payload(wa_payload),
                 }
             )
 

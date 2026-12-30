@@ -73,10 +73,11 @@ uvicorn naijalm.app.main:app --reload --port 8080
 ```
 
 Endpoints:
+- `GET /` — interactive local web demo UI (text chat + browser voice-note recorder/uploader)
 - `GET /health`
 - `POST /chat` — text chat with automatic Nigerian language detection
 - `POST /voice` — upload an audio file (e.g. Yoruba voice note), returns transcript, text reply, and base64 TTS audio
-- `GET /webhook/whatsapp` & `POST /webhook/whatsapp` — Meta WhatsApp Cloud API webhook
+- `GET /webhook/whatsapp` & `POST /webhook/whatsapp` — Meta WhatsApp Cloud API webhook (downloads incoming voice notes, runs ASR → LLM → TTS, uploads and sends voice replies; runs in safe dry-run mode when `WHATSAPP_ACCESS_TOKEN` is unset)
 
 ### 6. Run tests
 
