@@ -91,6 +91,19 @@ def clean_record(
     if norm_cfg.get("emit_undiacritized_copy", True):
         cleaned["text_undiacritized"] = strip_diacritics(text)
 
+    for opt_field in ("task", "instruction", "input_context", "response"):
+        if opt_field in record and record[opt_field] not in (None, ""):
+            val = normalize_text(str(record[opt_field]), unicode_form=norm_cfg.get("unicode_form", "NFC"))
+            if opt_field != "task":
+                val = redact_pii(
+                    val,
+                    redact_nin=bool(pii_cfg.get("redact_nin", True)),
+                    redact_bvn=bool(pii_cfg.get("redact_bvn", True)),
+                    redact_phone=bool(pii_cfg.get("redact_phone", True)),
+                    redact_email=bool(pii_cfg.get("redact_email", True)),
+                ).text
+            cleaned[opt_field] = val
+
     return cleaned, None, pii_hits
 
 

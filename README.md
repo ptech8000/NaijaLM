@@ -30,27 +30,33 @@ pip install -e ".[train]"   # PyTorch + Transformers + PEFT + TRL (GPU)
 pip install -e ".[speech]"  # Whisper ASR + Meta MMS-TTS
 ```
 
-### 2. Run the data cleaning pipeline
+### 2. Ingest open datasets, clean, and build SFT splits
 
 ```bash
+# Inspect open dataset registry (FLORES-200, MasakhaNER 2.0, NaijaSenti, AfriQA)
+naijalm-ingest --list
+
+# Preview or download open Tier-1 datasets from HuggingFace
+naijalm-ingest --datasets flores200 afriqa naijasenti --languages yo ha ig pcm --dry-run
+naijalm-ingest --datasets flores200 afriqa naijasenti --languages yo ha ig pcm --max-samples 500 --output data/raw/ingested.jsonl
+
+# Clean, redact Nigerian PII, deduplicate, and tag code-switching
 naijalm-data --input data/sample/raw_sample.jsonl --output data/processed/clean_sample.jsonl
+
+# Build stratified sft_train.jsonl and sft_eval.jsonl (including diacritic-restoration pairs)
+naijalm-build-sft --input data/processed/clean_sample.jsonl --output-dir data/processed
 ```
 
-Features included:
-- Unicode NFC normalization and optional undiacritized mirror (`text_undiacritized`) for Yoruba/Igbo diacritic restoration
-- NDPA-aligned Nigerian PII redaction (NIN, BVN, Nigerian phone numbers, emails)
-- Exact + word-shingle Jaccard near-deduplication
-- Tier-1 language & code-switching tagging (`yo`, `ha`, `ig`, `pcm`, `en`)
-- Dataset lineage tracking (`source`, `license`, `consent_status`)
-
-### 3. Validate or launch Phase 1 LoRA SFT
+### 3. Validate or launch Phase 1 LoRA SFT & Whisper ASR fine-tuning
 
 ```bash
-# Validate config on CPU
+# Validate configs on CPU
 naijalm-sft --config lora_sft.yaml --dry-run
+naijalm-train-whisper --config whisper_asr.yaml --language yo --dry-run
 
-# Launch QLoRA fine-tuning on GPU
+# Launch QLoRA text fine-tuning and Whisper ASR fine-tuning on GPU
 naijalm-sft --config lora_sft.yaml
+naijalm-train-whisper --config whisper_asr.yaml --language yo
 ```
 
 ### 4. Run NaijaBench v0 evaluation
