@@ -49,6 +49,7 @@ naijalm-build-sft = "naijalm.training.build_sft:main"
 naijalm-sft = "naijalm.training.lora_sft:main"
 naijalm-dpo = "naijalm.training.dpo_align:main"
 naijalm-train-tokenizer = "naijalm.training.train_tokenizer:main"
+naijalm-quantize = "naijalm.training.quantize_edge:main"
 naijalm-train-whisper = "naijalm.speech.train_whisper:main"
 naijalm-eval = "naijalm.eval.runner:main"
 

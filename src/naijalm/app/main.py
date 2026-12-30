@@ -11,13 +11,15 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Query, UploadFile
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, Form, HTTPException, Query, UploadFile
+from fastapi.responses import HTMLResponse, PlainTextResponse
 from pydantic import BaseModel
 
 from naijalm.app.llm_client import LLMClient
+from naijalm.app.metrics import MetricsCollector
 from naijalm.app.orchestrator import NaijaOrchestrator
 from naijalm.app.ui import DEMO_UI_HTML
+from naijalm.app.ussd import handle_ussd_session
 from naijalm.app.whatsapp import (
     WhatsAppCloudClient,
     build_audio_reply_payload,
@@ -35,6 +37,7 @@ _orchestrator = NaijaOrchestrator(llm=_llm_client)
 _voice_pipeline = VoicePipeline(llm=_llm_client)
 _whatsapp_client = WhatsAppCloudClient()
 _community_store = CommunityStore()
+_metrics = MetricsCollector()
 
 
 class ChatRequest(BaseModel):
@@ -69,6 +72,13 @@ def health() -> dict[str, Any]:
 @app.post("/chat", response_model=ChatResponse)
 def chat(req: ChatRequest) -> ChatResponse:
     res = _orchestrator.handle_text(req.message, language_hint=req.language)
+    _metrics.record(
+        channel="web_api",
+        language=res.language,
+        routed_tier=res.routed_tier,
+        blocked=res.blocked,
+        rag_used=bool(res.citations),
+    )
     return ChatResponse(
         reply=res.reply,
         language=res.language,
@@ -77,6 +87,26 @@ def chat(req: ChatRequest) -> ChatResponse:
         blocked=res.blocked,
         citations=list(res.citations),
     )
+
+
+@app.get("/metrics")
+def metrics() -> dict[str, Any]:
+    """Return request counts, routing breakdown, and estimated cost savings."""
+    return _metrics.snapshot()
+
+
+@app.post("/webhook/ussd", response_class=PlainTextResponse)
+def ussd_webhook(
+    sessionId: str = Form(default=""),
+    phoneNumber: str = Form(default=""),
+    text: str = Form(default=""),
+) -> PlainTextResponse:
+    """Africa's Talking-compatible USSD webhook for feature phones without internet."""
+    _ = (sessionId, phoneNumber)  # Accepted per telco spec; avoid storing raw phone PII
+    ussd_res = handle_ussd_session(text, _orchestrator)
+    if ussd_res.body.startswith("END ") and ussd_res.language:
+        _metrics.record(channel="ussd", language=ussd_res.language, routed_tier="small")
+    return PlainTextResponse(content=ussd_res.body)
 
 
 @app.post("/voice")
