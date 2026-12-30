@@ -1,0 +1,32 @@
+services:
+  naijalm-api:
+    build: .
+    ports:
+      - "8080:8080"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - NAIJALM_LLM_BACKEND=${NAIJALM_LLM_BACKEND:-mock}
+      - NAIJALM_SPEECH_BACKEND=${NAIJALM_SPEECH_BACKEND:-mock}
+    restart: unless-stopped
+
+  # Optional GPU inference server (enable with: docker compose --profile gpu up)
+  vllm:
+    image: vllm/vllm-openai:latest
+    profiles: ["gpu"]
+    ports:
+      - "8000:8000"
+    environment:
+      - HUGGING_FACE_HUB_TOKEN=${HF_TOKEN:-}
+    command: >
+      --model meta-llama/Meta-Llama-3.1-8B-Instruct
+      --served-model-name naijalm-8b-lora-v0
+      --max-model-len 8192
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

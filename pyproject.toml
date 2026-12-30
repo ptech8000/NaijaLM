@@ -47,6 +47,7 @@ naijalm-ingest = "naijalm.data.ingest:main"
 naijalm-data = "naijalm.data.pipeline:main"
 naijalm-build-sft = "naijalm.training.build_sft:main"
 naijalm-sft = "naijalm.training.lora_sft:main"
+naijalm-train-tokenizer = "naijalm.training.train_tokenizer:main"
 naijalm-train-whisper = "naijalm.speech.train_whisper:main"
 naijalm-eval = "naijalm.eval.runner:main"
 

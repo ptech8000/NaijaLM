@@ -47,16 +47,18 @@ naijalm-data --input data/sample/raw_sample.jsonl --output data/processed/clean_
 naijalm-build-sft --input data/processed/clean_sample.jsonl --output-dir data/processed
 ```
 
-### 3. Validate or launch Phase 1 LoRA SFT & Whisper ASR fine-tuning
+### 3. Validate or launch Phase 1 LoRA SFT, Whisper ASR & Custom Tokenizer
 
 ```bash
 # Validate configs on CPU
 naijalm-sft --config lora_sft.yaml --dry-run
 naijalm-train-whisper --config whisper_asr.yaml --language yo --dry-run
+naijalm-train-tokenizer --input data/sample/raw_sample.jsonl --dry-run
 
-# Launch QLoRA text fine-tuning and Whisper ASR fine-tuning on GPU
+# Launch QLoRA text fine-tuning, Whisper ASR fine-tuning, or custom Nigerian BPE tokenizer training
 naijalm-sft --config lora_sft.yaml
 naijalm-train-whisper --config whisper_asr.yaml --language yo
+naijalm-train-tokenizer --input data/processed/clean.jsonl --vocab-size 64000
 ```
 
 ### 4. Run NaijaBench v0 evaluation
@@ -65,11 +67,14 @@ naijalm-train-whisper --config whisper_asr.yaml --language yo
 naijalm-eval --dataset data/sample/naijabench_v0_sample.jsonl --backend mock
 ```
 
-### 5. Run the WhatsApp Voice Bot API
+### 5. Run the WhatsApp Voice Bot API (local or Docker)
 
 ```bash
 cp .env.example .env
 uvicorn naijalm.app.main:app --reload --port 8080
+
+# Or with Docker Compose (CPU mock mode, or add --profile gpu for vLLM)
+docker compose up --build
 ```
 
 Endpoints:
