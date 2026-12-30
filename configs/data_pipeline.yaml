@@ -1,0 +1,34 @@
+# Data pipeline configuration for NaijaLM MVP (Tier 1 languages)
+languages:
+  - yo   # Yoruba
+  - ha   # Hausa
+  - ig   # Igbo
+  - pcm  # Nigerian Pidgin
+  - en   # Nigerian English
+
+normalization:
+  unicode_form: NFC
+  preserve_diacritics: true
+  emit_undiacritized_copy: true
+  strip_urls: false
+
+pii:
+  redact_nin: true
+  redact_bvn: true
+  redact_phone: true
+  redact_email: true
+
+deduplication:
+  exact: true
+  near_dedup: true
+  shingle_size: 5
+  jaccard_threshold: 0.85
+
+quality:
+  min_chars: 15
+  max_chars: 32000
+  keep_code_switched: true
+
+lineage:
+  default_license: "unknown-verify-before-train"
+  default_consent_status: "public-open-dataset"

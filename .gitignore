@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+
+# Data, checkpoints & artifacts
+data/raw/
+data/processed/
+data/audio/
+checkpoints/
+outputs/
+wandb/
+mlruns/
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.gguf
+*.wav
+*.mp3
+*.ogg
+*.parquet
+
+# OS & IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

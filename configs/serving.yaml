@@ -1,0 +1,21 @@
+# Serving & WhatsApp Voice Bot configuration
+server:
+  host: "0.0.0.0"
+  port: 8080
+
+llm:
+  backend: "mock" # mock | openai | vllm
+  base_url: "http://localhost:8000/v1"
+  model: "naijalm-8b-lora-v0"
+  max_tokens: 512
+  temperature: 0.4
+  system_prompt: >
+    You are NaijaLM, a helpful, respectful AI assistant fluent in Yoruba,
+    Hausa, Igbo, Nigerian Pidgin, and Nigerian English. Reply in the same
+    language (and diacritics where applicable) as the user. For medical or
+    legal questions, remind the user to consult a qualified professional.
+
+speech:
+  backend: "mock" # mock | hf
+  asr_model: "openai/whisper-small"
+  default_language: "yo"

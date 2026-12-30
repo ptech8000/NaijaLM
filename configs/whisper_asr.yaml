@@ -1,0 +1,27 @@
+# Whisper ASR & Open TTS configuration for NaijaVoice MVP
+asr:
+  base_model_id: "openai/whisper-small"
+  languages:
+    - yo
+    - ha
+    - ig
+    - pcm
+    - en
+  datasets:
+    - "intronhealth/afrispeech-200"
+    - "mozilla-foundation/common_voice_17_0"
+  sampling_rate: 16000
+  output_dir: "checkpoints/naijavoice-whisper-v0"
+  learning_rate: 1.0e-5
+  max_steps: 4000
+  per_device_train_batch_size: 8
+
+tts:
+  # MMS-TTS provides open checkpoints for Yoruba (yor), Hausa (hau), etc.
+  models_by_language:
+    yo: "facebook/mms-tts-yor"
+    ha: "facebook/mms-tts-hau"
+    ig: "facebook/mms-tts-ibo"
+    pcm: "facebook/mms-tts-eng"
+    en: "facebook/mms-tts-eng"
+  output_format: "ogg"

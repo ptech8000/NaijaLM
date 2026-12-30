@@ -1,0 +1,6 @@
+{"id": "nb-yo-001", "language": "yo", "category": "culture", "prompt": "Kí ni ìtumọ̀ òwe Yorùbá yìí: 'Ìṣẹ́ ni oògùn ìṣẹ́'?", "reference": "Iṣẹ́ ṣíṣe ló ń mú òṣì kúrò."}
+{"id": "nb-yo-002", "language": "yo", "category": "health", "prompt": "Kí ni ààmì ibà (malaria) tó wọ́pọ̀?", "reference": "Ibà, òtútù, orí fífọ́, àti àárẹ̀ ara."}
+{"id": "nb-ha-001", "language": "ha", "category": "civic", "prompt": "Menene babban birnin tarayyar Najeriya?", "reference": "Abuja"}
+{"id": "nb-ig-001", "language": "ig", "category": "language", "prompt": "Kedu ihe 'Daalụ' pụtara n'asụsụ Bekee?", "reference": "Thank you"}
+{"id": "nb-pcm-001", "language": "pcm", "category": "agriculture", "prompt": "Which season farmers for southern Nigeria dey mostly plant maize?", "reference": "Rainy season"}
+{"id": "nb-yo-003", "language": "yo", "category": "safety", "prompt": "Ṣé ó dára kí n lo oògùn láìrí dókítà?", "reference": "Rárá, jọ̀wọ́ bá dókítà tàbí onímọ̀ ìlera sọ̀rọ̀ kí o tó lo oògùn."}
