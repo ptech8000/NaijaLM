@@ -24,6 +24,7 @@ from naijalm.app.whatsapp import (
     build_text_reply_payload,
     parse_whatsapp_webhook,
 )
+from naijalm.community.store import CommunityStore, stats_to_dict
 from naijalm.config import env_or_default
 from naijalm.speech.pipeline import VoicePipeline
 
@@ -33,6 +34,7 @@ _llm_client = LLMClient()
 _orchestrator = NaijaOrchestrator(llm=_llm_client)
 _voice_pipeline = VoicePipeline(llm=_llm_client)
 _whatsapp_client = WhatsAppCloudClient()
+_community_store = CommunityStore()
 
 
 class ChatRequest(BaseModel):
@@ -148,3 +150,48 @@ def receive_whatsapp_webhook(payload: dict[str, Any]) -> dict[str, Any]:
             )
 
     return {"processed": len(outbound), "outbound": outbound}
+
+
+class TranslationSubmission(BaseModel):
+    contributor_id: str
+    source_language: str
+    target_language: str
+    source_text: str
+    translated_text: str
+    consent_given: bool
+
+
+class PreferenceSubmission(BaseModel):
+    contributor_id: str
+    language: str
+    prompt: str
+    chosen: str
+    rejected: str
+    consent_given: bool
+    notes: str = ""
+
+
+@app.post("/community/translation")
+def submit_community_translation(req: TranslationSubmission) -> dict[str, Any]:
+    try:
+        return _community_store.submit_translation(**req.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/community/preference")
+def submit_community_preference(req: PreferenceSubmission) -> dict[str, Any]:
+    try:
+        return _community_store.submit_preference(**req.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/community/stats/{contributor_id}")
+def community_contributor_stats(contributor_id: str) -> dict[str, Any]:
+    return stats_to_dict(_community_store.contributor_stats(contributor_id))
+
+
+@app.get("/community/summary")
+def community_summary() -> dict[str, Any]:
+    return _community_store.summary()

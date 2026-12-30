@@ -34,6 +34,7 @@ jobs:
           naijalm-ingest --list
           naijalm-ingest --datasets flores200 afriqa --languages yo ha --dry-run
           naijalm-sft --config lora_sft.yaml --dry-run
+          naijalm-dpo --config dpo_align.yaml --dry-run
           naijalm-train-whisper --config whisper_asr.yaml --language yo --dry-run
           naijalm-train-tokenizer --input data/sample/raw_sample.jsonl --dry-run
           naijalm-eval --dataset data/sample/naijabench_v0_sample.jsonl --backend mock
