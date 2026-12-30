@@ -16,6 +16,7 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 from naijalm.app.llm_client import LLMClient
+from naijalm.app.orchestrator import NaijaOrchestrator
 from naijalm.app.ui import DEMO_UI_HTML
 from naijalm.app.whatsapp import (
     WhatsAppCloudClient,
@@ -24,12 +25,12 @@ from naijalm.app.whatsapp import (
     parse_whatsapp_webhook,
 )
 from naijalm.config import env_or_default
-from naijalm.data.language_id import detect_language
 from naijalm.speech.pipeline import VoicePipeline
 
 app = FastAPI(title="NaijaLM MVP API", version="0.1.0")
 
 _llm_client = LLMClient()
+_orchestrator = NaijaOrchestrator(llm=_llm_client)
 _voice_pipeline = VoicePipeline(llm=_llm_client)
 _whatsapp_client = WhatsAppCloudClient()
 
@@ -43,6 +44,9 @@ class ChatResponse(BaseModel):
     reply: str
     language: str
     is_code_switched: bool
+    routed_tier: str
+    blocked: bool = False
+    citations: list[str] = []
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -62,13 +66,14 @@ def health() -> dict[str, Any]:
 
 @app.post("/chat", response_model=ChatResponse)
 def chat(req: ChatRequest) -> ChatResponse:
-    lang_info = detect_language(req.message)
-    lang = req.language or (lang_info.language if lang_info.language != "unknown" else "en")
-    reply = _llm_client.generate(req.message, language=lang)
+    res = _orchestrator.handle_text(req.message, language_hint=req.language)
     return ChatResponse(
-        reply=reply,
-        language=lang,
-        is_code_switched=lang_info.is_code_switched,
+        reply=res.reply,
+        language=res.language,
+        is_code_switched=res.is_code_switched,
+        routed_tier=res.routed_tier,
+        blocked=res.blocked,
+        citations=list(res.citations),
     )
 
 
@@ -115,10 +120,8 @@ def receive_whatsapp_webhook(payload: dict[str, Any]) -> dict[str, Any]:
 
     for msg in incoming:
         if msg.message_type == "text" and msg.text_body:
-            lang_info = detect_language(msg.text_body)
-            lang = lang_info.language if lang_info.language != "unknown" else "en"
-            reply = _llm_client.generate(msg.text_body, language=lang)
-            wa_payload = build_text_reply_payload(msg.sender_phone, reply)
+            res = _orchestrator.handle_text(msg.text_body)
+            wa_payload = build_text_reply_payload(msg.sender_phone, res.reply)
             outbound.append(_whatsapp_client.send_payload(wa_payload))
         elif msg.message_type == "audio" and msg.audio_media_id:
             audio_bytes = _whatsapp_client.download_media(msg.audio_media_id)
